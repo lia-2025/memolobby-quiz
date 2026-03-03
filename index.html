@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ブルアカメモロビクイズ</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin: 50px; }
+        input, button { margin: 10px; padding: 10px; font-size: 16px; }
+        #result-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 10px; }
+        #resultImage {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            margin-top: 10px;
+            display: none;
+        }
+        #score { display: none; font-size: 20px; font-weight: bold; margin-top: 20px; }
+        #screenshotButton { display: none; margin-top: 20px; padding: 10px; font-size: 16px; margin: 20px auto; }
+        #passButton { margin-top: 10px; padding: 10px; font-size: 16px; }
+        #questionText { font-size: 18px; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>ブルアカ<br>メモロビクイズ</h1>
+
+    <p id="questionText"></p>
+
+    <br>
+    <input type="text" id="answer" placeholder="答えを入力">
+    <button id="answerButton">回答</button>
+    <button id="passButton">パス</button>
+
+    <div id="result-container">
+        <p id="result"></p>
+        <img id="resultImage" src="" alt="画像">
+    </div>
+
+    <p id="score"></p>
+    <button id="screenshotButton" onclick="takeScreenshot()">スクリーンショットを撮る</button>
+
+    <script>
+        let allQuestions = [
+            { hintImage:"q1.png", answer: ["アイリ"], image: "1.png" },
+            { hintImage:"q2.png", answer: ["アイリ"], image: "2.png" },
+            { hintImage:"q3.png", answer: ["アオバ"], image: "3.png" },
+            { hintImage:"q4.png", answer: ["アカネ"], image: "4.png" },
+            { hintImage:"q5.png", answer: ["アカネ"], image: "5.png" },
+            { hintImage:"q6.png", answer: ["アカリ"], image: "6.png" },
+            { hintImage:"q7.png", answer: ["アカリ"], image: "7.png" },
+            { hintImage:"q8.png", answer: ["アコ"], image: "8.png" },
+            { hintImage:"q9.png", answer: ["アコ"], image: "9.png" },
+            { hintImage:"q10.png", answer: ["アズサ"], image: "10.png" },
+            { hintImage:"q11.png", answer: ["アズサ"], image: "11.png" },
+            { hintImage:"q12.png", answer: ["アスナ"], image: "12.png" },
+            { hintImage:"q13.png", answer: ["アスナ"], image: "13.png" },
+            { hintImage:"q14.png", answer: ["アスナ"], image: "14.png" },
+            { hintImage:"q15.png", answer: ["アツコ"], image: "15.png" },
+            { hintImage:"q16.png", answer: ["アツコ"], image: "16.png" },
+            { hintImage:"q17.png", answer: ["アヤネ"], image: "17.png" },
+            { hintImage:"q18.png", answer: ["アヤネ"], image: "18.png" },
+            { hintImage:"q19.png", answer: ["アリス"], image: "19.png" },
+            { hintImage:"q20.png", answer: ["アリス"], image: "20.png" },
+            { hintImage:"q21.png", answer: ["アル"], image: "21.png" },
+            { hintImage:"q22.png", answer: ["アル"], image: "22.png" },
+            { hintImage:"q23.png", answer: ["アル"], image: "23.png" },
+            { hintImage:"q24.png", answer: ["イオリ"], image: "24.png" },
+            { hintImage:"q25.png", answer: ["イオリ"], image: "25.png" },
+            { hintImage:"q26.png", answer: ["イズナ"], image: "26.png" },
+            { hintImage:"q27.png", answer: ["イズナ"], image: "27.png" },
+            { hintImage:"q28.png", answer: ["イズミ"], image: "28.png" },
+            { hintImage:"q29.png", answer: ["イズミ"], image: "29.png" },
+            { hintImage:"q30.png", answer: ["イズミ"], image: "30.png" },
+            { hintImage:"q31.png", answer: ["イチカ"], image: "31.png" },
+            { hintImage:"q32.png", answer: ["イチカ"], image: "32.png" },
+            { hintImage:"q33.png", answer: ["イブキ"], image: "33.png" },
+            { hintImage:"q34.png", answer: ["イロハ"], image: "34.png" },
+            { hintImage:"q35.png", answer: ["ウイ"], image: "35.png" },
+            { hintImage:"q36.png", answer: ["ウイ"], image: "36.png" },
+            { hintImage:"q37.png", answer: ["ウタハ"], image: "37.png" },
+            { hintImage:"q38.png", answer: ["ウタハ"], image: "38.png" },
+            { hintImage:"q39.png", answer: ["ウミカ"], image: "39.png" },
+            { hintImage:"q40.png", answer: ["エイミ"], image: "40.png" },
+            { hintImage:"q41.png", answer: ["エイミ"], image: "41.png" },
+            { hintImage:"q42.png", answer: ["エリ"], image: "42.png" },
+            { hintImage:"q43.png", answer: ["カエデ"], image: "43.png" },
+            { hintImage:"q44.png", answer: ["カスミ"], image: "44.png" },
+            { hintImage:"q45.png", answer: ["カズサ"], image: "45.png" },
+            { hintImage:"q46.png", answer: ["カズサ"], image: "46.png" },
+            { hintImage:"q47.png", answer: ["カノエ"], image: "47.png" },
+            { hintImage:"q48.png", answer: ["カホ"], image: "48.png" },
+            { hintImage:"q49.png", answer: ["カヨコ"], image: "49.png" },
+            { hintImage:"q50.png", answer: ["カヨコ"], image: "50.png" },
+            { hintImage:"q51.png", answer: ["カヨコ"], image: "51.png" },
+            { hintImage:"q52.png", answer: ["カリン"], image: "52.png" },
+            { hintImage:"q53.png", answer: ["カリン"], image: "53.png" },
+            { hintImage:"q54.png", answer: ["カリン"], image: "54.png" },
+            { hintImage:"q55.png", answer: ["カンナ"], image: "55.png" },
+            { hintImage:"q56.png", answer: ["カンナ"], image: "56.png" },
+            { hintImage:"q57.png", answer: ["キキョウ"], image: "57.png" },
+            { hintImage:"q58.png", answer: ["キキョウ"], image: "58.png" },
+            { hintImage:"q59.png", answer: ["キサキ"], image: "59.png" },
+            { hintImage:"q60.png", answer: ["キララ"], image: "60.png" },
+            { hintImage:"q61.png", answer: ["キリノ"], image: "61.png" },
+            { hintImage:"q62.png", answer: ["キリノ"], image: "62.png" },
+            { hintImage:"q63.png", answer: ["ココナ"], image: "63.png" },
+            { hintImage:"q64.png", answer: ["コタマ"], image: "64.png" },
+            { hintImage:"q65.png", answer: ["コタマ"], image: "65.png" },
+            { hintImage:"q66.png", answer: ["コトリ"], image: "66.png" },
+            { hintImage:"q67.png", answer: ["コトリ"], image: "67.png" },
+            { hintImage:"q68.png", answer: ["コハル"], image: "68.png" },
+            { hintImage:"q69.png", answer: ["コハル"], image: "69.png" },
+            { hintImage:"q70.png", answer: ["コユキ"], image: "70.png" },
+            { hintImage:"q71.png", answer: ["サオリ"], image: "71.png" },
+            { hintImage:"q72.png", answer: ["サオリ"], image: "72.png" },
+            { hintImage:"q73.png", answer: ["サオリ"], image: "73.png" },
+            { hintImage:"q74.png", answer: ["サキ"], image: "74.png" },
+            { hintImage:"q75.png", answer: ["サキ"], image: "75.png" },
+            { hintImage:"q76.png", answer: ["サクラコ"], image: "76.png" },
+            { hintImage:"q77.png", answer: ["サクラコ"], image: "77.png" },
+            { hintImage:"q78.png", answer: ["サツキ"], image: "78.png" },
+            { hintImage:"q79.png", answer: ["サヤ"], image: "79.png" },
+            { hintImage:"q80.png", answer: ["サヤ"], image: "80.png" },
+            { hintImage:"q81.png", answer: ["シグレ"], image: "81.png" },
+            { hintImage:"q82.png", answer: ["シグレ"], image: "82.png" },
+            { hintImage:"q83.png", answer: ["シズコ"], image: "83.png" },
+            { hintImage:"q84.png", answer: ["シズコ"], image: "84.png" },
+            { hintImage:"q85.png", answer: ["シミコ"], image: "85.png" },
+            { hintImage:"q86.png", answer: ["ジュリ"], image: "86.png" },
+            { hintImage:"q87.png", answer: ["ジュリ"], image: "87.png" },
+            { hintImage:"q88.png", answer: ["シュン"], image: "88.png" },
+            { hintImage:"q89.png", answer: ["シュン"], image: "89.png" },
+            { hintImage:"q90.png", answer: ["ジュンコ"], image: "90.png" },
+            { hintImage:"q91.png", answer: ["ジュンコ"], image: "91.png" },
+            { hintImage:"q92.png", answer: ["シロコ"], image: "92.png" },
+            { hintImage:"q93.png", answer: ["シロコ"], image: "93.png" },
+            { hintImage:"q94.png", answer: ["シロコ"], image: "94.png" },
+            { hintImage:"q95.png", answer: ["シロコ＊テラー"], image: "95.png" },
+            { hintImage:"q96.png", answer: ["スズミ"], image: "96.png" },
+            { hintImage:"q97.png", answer: ["スズミ"], image: "97.png" },
+            { hintImage:"q98.png", answer: ["スバル"], image: "98.png" },
+            { hintImage:"q99.png", answer: ["スミレ"], image: "99.png" },
+            { hintImage:"q100.png", answer: ["スミレ"], image: "100.png" },
+            { hintImage:"q101.png", answer: ["セイア"], image: "101.png" },
+            { hintImage:"q102.png", answer: ["セイア"], image: "102.png" },
+            { hintImage:"q103.png", answer: ["セナ"], image: "103.png" },
+            { hintImage:"q104.png", answer: ["セナ"], image: "104.png" },
+            { hintImage:"q105.png", answer: ["セリカ"], image: "105.png" },
+            { hintImage:"q106.png", answer: ["セリカ"], image: "106.png" },
+            { hintImage:"q107.png", answer: ["セリカ"], image: "107.png" },
+            { hintImage:"q108.png", answer: ["セリナ"], image: "108.png" },
+            { hintImage:"q109.png", answer: ["セリナ"], image: "109.png" },
+            { hintImage:"q110.png", answer: ["タカネ"], image: "110.png" },
+            { hintImage:"q111.png", answer: ["チアキ"], image: "111.png" },
+            { hintImage:"q112.png", answer: ["チェリノ"], image: "112.png" },
+            { hintImage:"q113.png", answer: ["チェリノ"], image: "113.png" },
+            { hintImage:"q114.png", answer: ["チセ"], image: "114.png" },
+            { hintImage:"q115.png", answer: ["チセ"], image: "115.png" },
+            { hintImage:"q116.png", answer: ["チナツ"], image: "116.png" },
+            { hintImage:"q117.png", answer: ["チナツ"], image: "117.png" },
+            { hintImage:"q118.png", answer: ["チヒロ"], image: "118.png" },
+            { hintImage:"q119.png", answer: ["ツクヨ"], image: "119.png" },
+            { hintImage:"q120.png", answer: ["ツクヨ"], image: "120.png" },
+            { hintImage:"q121.png", answer: ["ツバキ"], image: "121.png" },
+            { hintImage:"q122.png", answer: ["ツバキ"], image: "122.png" },
+            { hintImage:"q123.png", answer: ["ツルギ"], image: "123.png" },
+            { hintImage:"q124.png", answer: ["ツルギ"], image: "124.png" },
+            { hintImage:"q125.png", answer: ["トキ"], image: "125.png" },
+            { hintImage:"q126.png", answer: ["トキ"], image: "126.png" },
+            { hintImage:"q127.png", answer: ["トモエ"], image: "127.png" },
+            { hintImage:"q128.png", answer: ["トモエ"], image: "128.png" },
+            { hintImage:"q129.png", answer: ["ナギサ"], image: "129.png" },
+            { hintImage:"q130.png", answer: ["ナギサ"], image: "130.png" },
+            { hintImage:"q131.png", answer: ["ナグサ"], image: "131.png" },
+            { hintImage:"q132.png", answer: ["ナツ"], image: "132.png" },
+            { hintImage:"q133.png", answer: ["ナツ"], image: "133.png" },
+            { hintImage:"q134.png", answer: ["ニヤ"], image: "134.png" },
+            { hintImage:"q135.png", answer: ["ネル"], image: "135.png" },
+            { hintImage:"q136.png", answer: ["ネル"], image: "136.png" },
+            { hintImage:"q137.png", answer: ["ネル"], image: "137.png" },
+            { hintImage:"q138.png", answer: ["ノア"], image: "138.png" },
+            { hintImage:"q139.png", answer: ["ノア"], image: "139.png" },
+            { hintImage:"q140.png", answer: ["ノゾミ"], image: "140.png" },
+            { hintImage:"q141.png", answer: ["ノドカ"], image: "141.png" },
+            { hintImage:"q142.png", answer: ["ノドカ"], image: "142.png" },
+            { hintImage:"q143.png", answer: ["ノノミ"], image: "143.png" },
+            { hintImage:"q144.png", answer: ["ノノミ"], image: "144.png" },
+            { hintImage:"q145.png", answer: ["ハスミ"], image: "145.png" },
+            { hintImage:"q146.png", answer: ["ハスミ"], image: "146.png" },
+            { hintImage:"q147.png", answer: ["ハスミ"], image: "147.png" },
+            { hintImage:"q148.png", answer: ["ハナエ"], image: "148.png" },
+            { hintImage:"q149.png", answer: ["ハナエ"], image: "149.png" },
+            { hintImage:"q150.png", answer: ["ハナコ"], image: "150.png" },
+            { hintImage:"q151.png", answer: ["ハナコ"], image: "151.png" },
+            { hintImage:"q152.png", answer: ["ハルカ"], image: "152.png" },
+            { hintImage:"q153.png", answer: ["ハルカ"], image: "153.png" },
+            { hintImage:"q154.png", answer: ["ハルナ"], image: "154.png" },
+            { hintImage:"q155.png", answer: ["ハルナ"], image: "155.png" },
+            { hintImage:"q156.png", answer: ["ハルナ"], image: "156.png" },
+            { hintImage:"q157.png", answer: ["ハレ"], image: "157.png" },
+            { hintImage:"q158.png", answer: ["ハレ"], image: "158.png" },
+            { hintImage:"q159.png", answer: ["ヒカリ"], image: "159.png" },
+            { hintImage:"q160.png", answer: ["ヒナ"], image: "160.png" },
+            { hintImage:"q161.png", answer: ["ヒナ"], image: "161.png" },
+            { hintImage:"q162.png", answer: ["ヒナ"], image: "162.png" },
+            { hintImage:"q163.png", answer: ["ヒナタ"], image: "163.png" },
+            { hintImage:"q164.png", answer: ["ヒナタ"], image: "164.png" },
+            { hintImage:"q165.png", answer: ["ヒビキ"], image: "165.png" },
+            { hintImage:"q166.png", answer: ["ヒビキ"], image: "166.png" },
+            { hintImage:"q167.png", answer: ["ヒフミ"], image: "167.png" },
+            { hintImage:"q168.png", answer: ["ヒフミ"], image: "168.png" },
+            { hintImage:"q169.png", answer: ["ヒマリ"], image: "169.png" },
+            { hintImage:"q170.png", answer: ["ヒヨリ"], image: "170.png" },
+            { hintImage:"q171.png", answer: ["ヒヨリ"], image: "171.png" },
+            { hintImage:"q172.png", answer: ["フィーナ"], image: "172.png" },
+            { hintImage:"q173.png", answer: ["フィーナ"], image: "173.png" },
+            { hintImage:"q174.png", answer: ["フウカ"], image: "174.png" },
+            { hintImage:"q175.png", answer: ["フウカ"], image: "175.png" },
+            { hintImage:"q176.png", answer: ["フブキ"], image: "176.png" },
+            { hintImage:"q177.png", answer: ["フブキ"], image: "177.png" },
+            { hintImage:"q178.png", answer: ["フユ"], image: "178.png" },
+            { hintImage:"q179.png", answer: ["ホシノ"], image: "179.png" },
+            { hintImage:"q180.png", answer: ["ホシノ"], image: "180.png" },
+            { hintImage:"q181.png", answer: ["ホシノ"], image: "181.png" },
+            { hintImage:"q182.png", answer: ["マキ"], image: "182.png" },
+            { hintImage:"q183.png", answer: ["マキ"], image: "183.png" },
+            { hintImage:"q184.png", answer: ["マコト"], image: "184.png" },
+            { hintImage:"q185.png", answer: ["マシロ"], image: "185.png" },
+            { hintImage:"q186.png", answer: ["マシロ"], image: "186.png" },
+            { hintImage:"q187.png", answer: ["マリー"], image: "187.png" },
+            { hintImage:"q188.png", answer: ["マリー"], image: "188.png" },
+            { hintImage:"q189.png", answer: ["マリー"], image: "189.png" },
+            { hintImage:"q190.png", answer: ["マリナ"], image: "190.png" },
+            { hintImage:"q191.png", answer: ["マリナ"], image: "191.png" },
+            { hintImage:"q192.png", answer: ["ミカ"], image: "192.png" },
+            { hintImage:"q193.png", answer: ["ミカ"], image: "193.png" },
+            { hintImage:"q194.png", answer: ["ミサキ"], image: "194.png" },
+            { hintImage:"q195.png", answer: ["ミサキ"], image: "195.png" },
+            { hintImage:"q196.png", answer: ["ミチル"], image: "196.png" },
+            { hintImage:"q197.png", answer: ["ミチル"], image: "197.png" },
+            { hintImage:"q198.png", answer: ["ミドリ"], image: "198.png" },
+            { hintImage:"q199.png", answer: ["ミドリ"], image: "199.png" },
+            { hintImage:"q200.png", answer: ["ミナ"], image: "200.png" },
+            { hintImage:"q201.png", answer: ["ミネ"], image: "201.png" },
+            { hintImage:"q202.png", answer: ["ミネ"], image: "202.png" },
+            { hintImage:"q203.png", answer: ["ミノリ"], image: "203.png" },
+            { hintImage:"q204.png", answer: ["ミモリ"], image: "204.png" },
+            { hintImage:"q205.png", answer: ["ミモリ"], image: "205.png" },
+            { hintImage:"q206.png", answer: ["ミヤコ"], image: "206.png" },
+            { hintImage:"q207.png", answer: ["ミヤコ"], image: "207.png" },
+            { hintImage:"q208.png", answer: ["ミユ"], image: "208.png" },
+            { hintImage:"q209.png", answer: ["ミユ"], image: "209.png" },
+            { hintImage:"q210.png", answer: ["ミヨ"], image: "210.png" },
+            { hintImage:"q211.png", answer: ["ムツキ"], image: "211.png" },
+            { hintImage:"q212.png", answer: ["ムツキ"], image: "212.png" },
+            { hintImage:"q213.png", answer: ["メグ"], image: "213.png" },
+            { hintImage:"q214.png", answer: ["メル"], image: "214.png" },
+            { hintImage:"q215.png", answer: ["モエ"], image: "215.png" },
+            { hintImage:"q216.png", answer: ["モエ"], image: "216.png" },
+            { hintImage:"q217.png", answer: ["モミジ"], image: "217.png" },
+            { hintImage:"q218.png", answer: ["モモイ"], image: "218.png" },
+            { hintImage:"q219.png", answer: ["モモイ"], image: "219.png" },
+            { hintImage:"q220.png", answer: ["ヤクモ"], image: "220.png" },
+            { hintImage:"q221.png", answer: ["ユウカ"], image: "221.png" },
+            { hintImage:"q222.png", answer: ["ユウカ"], image: "222.png" },
+            { hintImage:"q223.png", answer: ["ユウカ"], image: "223.png" },
+            { hintImage:"q224.png", answer: ["ユカリ"], image: "224.png" },
+            { hintImage:"q225.png", answer: ["ユカリ"], image: "225.png" },
+            { hintImage:"q226.png", answer: ["ユズ"], image: "226.png" },
+            { hintImage:"q227.png", answer: ["ユズ"], image: "227.png" },
+            { hintImage:"q228.png", answer: ["ヨシミ"], image: "228.png" },
+            { hintImage:"q229.png", answer: ["ヨシミ"], image: "229.png" },
+            { hintImage:"q230.png", answer: ["ラブ"], image: "230.png" },
+            { hintImage:"q231.png", answer: ["リオ"], image: "231.png" },
+            { hintImage:"q232.png", answer: ["リツ"], image: "232.png" },
+            { hintImage:"q233.png", answer: ["ルミ"], image: "233.png" },
+            { hintImage:"q234.png", answer: ["レイ"], image: "234.png" },
+            { hintImage:"q235.png", answer: ["レイサ"], image: "235.png" },
+            { hintImage:"q236.png", answer: ["レイサ"], image: "236.png" },
+            { hintImage:"q237.png", answer: ["レイジョ"], image: "237.png" },
+            { hintImage:"q238.png", answer: ["レンゲ"], image: "238.png" },
+            { hintImage:"q239.png", answer: ["レンゲ"], image: "239.png" },
+            { hintImage:"q240.png", answer: ["ワカモ"], image: "240.png" },
+            { hintImage:"q241.png", answer: ["ワカモ"], image: "241.png" },
+            { hintImage:"q246.png", answer: ["ヒマリ"], image: "246.png" },
+            { hintImage:"q247.png", answer: ["リオ"], image: "247.png" },
+            { hintImage:"q248.png", answer: ["トキ"], image: "248.png" },
+            { hintImage:"q249.png", answer: ["アリス"], image: "249.png" },
+            { hintImage:"q250.png", answer: ["ケイ"], image: "250.png" },
+
+
+        ];
+
+        let questions = allQuestions.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+        let currentQuestion = 0;
+        let score = 0;
+        let isWaiting = false; // 連打防止用
+
+        function showQuestion() {
+            document.getElementById("questionText").innerText = "";
+            document.getElementById("result").innerText = "";
+
+            const img = document.getElementById("resultImage");
+            img.src = questions[currentQuestion].hintImage + "?v=" + new Date().getTime();
+            img.style.display = "block";
+        }
+
+        function checkAnswer() {
+            if (isWaiting) return;
+            isWaiting = true;
+
+            let userAnswer = document.getElementById("answer").value.trim();
+            let resultElement = document.getElementById("result");
+            let resultImage = document.getElementById("resultImage");
+            let correctAnswer = questions[currentQuestion].answer;
+
+            if (correctAnswer.includes(userAnswer)) {
+                resultElement.innerText = "正解！";
+                score++;
+            } else {
+                resultElement.innerText = "不正解！";
+            }
+
+            resultImage.src = questions[currentQuestion].image + "?v=" + new Date().getTime();
+
+            moveToNextQuestion();
+        }
+
+        function passQuestion() {
+            if (isWaiting) return;
+            isWaiting = true;
+
+            let resultElement = document.getElementById("result");
+            let resultImage = document.getElementById("resultImage");
+
+            resultElement.innerText = "不正解！（パス）";
+            resultImage.src = questions[currentQuestion].image + "?v=" + new Date().getTime();
+
+            moveToNextQuestion();
+        }
+
+        function moveToNextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                setTimeout(() => {
+                    document.getElementById("answer").value = "";
+                    isWaiting = false;
+                    showQuestion();
+                }, 2000);
+            } else {
+                setTimeout(() => {
+                    document.getElementById("score").innerText =
+                        `先生のスコア: ${score} / ${questions.length}`;
+                    document.getElementById("score").style.display = "block";
+                    document.getElementById("screenshotButton").style.display = "block";
+                }, 2000);
+            }
+        }
+
+        function takeScreenshot() {
+            html2canvas(document.body, { useCORS: true }).then(canvas => {
+                let link = document.createElement("a");
+                link.href = canvas.toDataURL("image/png");
+                link.download = "quiz_result.png";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        }
+
+        // ▼ ここが追加ポイント（Enter対応）
+        document.getElementById("answerButton").addEventListener("click", checkAnswer);
+        document.getElementById("passButton").addEventListener("click", passQuestion);
+
+        document.getElementById("answer").addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                checkAnswer();
+            }
+        });
+
+        showQuestion();
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+            crossorigin="anonymous"></script>
+</body>
+</html>
