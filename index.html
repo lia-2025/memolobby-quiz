@@ -291,7 +291,14 @@
 
         ];
 
-        let questions = allQuestions.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+        const allQuestionsLength = allQuestions.length;
+        const questionsToSelect = 10; // 出題する問題数
+        for (let i=0; i<questionsToSelect; i++) {
+            let j = Math.floor(Math.random() * (allQuestionsLength - i)) + i;
+            [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+        }
+        let questions = allQuestions.slice(0, questionsToSelect); // Fisher-Yates Shuffle
+
         let currentQuestion = 0;
         let score = 0;
         let isWaiting = false; // 連打防止用
