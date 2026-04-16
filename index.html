@@ -288,13 +288,23 @@
             { hintImage:"q249.png", answer: ["アリス"], image: "249.png" },
             { hintImage:"q250.png", answer: ["ケイ"], image: "250.png" },
 
-
         ];
 
-        let questions = allQuestions.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+        // ▼▼▼ ここだけ変更（Fisher–Yates追加） ▼▼▼
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        let questions = shuffle(allQuestions.slice()).slice(0, 10);
+        // ▲▲▲ 変更ここまで ▲▲▲
+
         let currentQuestion = 0;
         let score = 0;
-        let isWaiting = false; // 連打防止用
+        let isWaiting = false;
 
         function showQuestion() {
             document.getElementById("questionText").innerText = "";
@@ -368,7 +378,6 @@
             });
         }
 
-        // ▼ ここが追加ポイント（Enter対応）
         document.getElementById("answerButton").addEventListener("click", checkAnswer);
         document.getElementById("passButton").addEventListener("click", passQuestion);
 
